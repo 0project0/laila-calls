@@ -26,8 +26,21 @@ for key, items in parts.items():
     if not os.path.exists(wav): print('missing', wav); continue
     x, sr = load(wav); dur = len(x) / sr
     x16 = np.interp(np.arange(0, len(x), sr / 16000), np.arange(len(x)), x).astype(np.float32)
-    segs, _ = model.transcribe(x16, language='ar', word_timestamps=True, beam_size=5, vad_filter=False)
-    words = [w for s in segs for w in s.words]
+    # cut the long file into ~20s chunks at pauses, so timestamps never drift
+    sil = subprocess.run(['ffmpeg', '-hide_banner', '-i', wav, '-af', 'silencedetect=noise=-38dB:d=0.3', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    mids = [(float(a) + float(b)) / 2 for a, b in zip(re.findall(r'silence_start: ([\d.]+)', sil), re.findall(r'silence_end: ([\d.]+)', sil))]
+    bounds = [0.0]
+    for m in mids:
+        if m - bounds[-1] >= 20: bounds.append(m)
+    bounds.append(dur)
+    words = []
+    for c0, c1 in zip(bounds[:-1], bounds[1:]):
+        chunk = x16[int(c0 * 16000):int(c1 * 16000)]
+        if len(chunk) < 1600: continue
+        segs, _ = model.transcribe(chunk, language='ar', word_timestamps=True, beam_size=5, vad_filter=False, condition_on_previous_text=False)
+        for sg in segs:
+            for w in sg.words:
+                w.start += c0; w.end += c0; words.append(w)
     T = ''; tpos = []
     for w in words:
         n = norm(w.word); T += n; tpos += [(w.start, w.end)] * len(n)
@@ -60,6 +73,8 @@ for key, items in parts.items():
         af += 'silenceremove=start_periods=1:start_threshold=-42dB,areverse,silenceremove=start_periods=1:start_threshold=-42dB,areverse,afade=t=in:d=0.02,loudnorm=I=-16'
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '%.3f' % max(0, a - 0.05), '-to', '%.3f' % min(dur, b + 0.05),
                         '-i', wav, '-af', af, '-ac', '1', '-b:a', '64k', os.path.join(OUT, name + '.mp3')], check=True)
+        if os.path.getsize(os.path.join(OUT, name + '.mp3')) < 3000:
+            os.remove(os.path.join(OUT, name + '.mp3')); print('  empty', name, '%.1f-%.1f' % (a, b)); continue
         made.add(name)
 
 eps = []

@@ -14,13 +14,20 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - name: Make voices on the cloud (free Egyptian voices)
+      - name: Make voices, ringtone and pictures on the cloud
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           pip install -q edge-tts
-          mkdir -p android/app/src/main/assets/www/audio
-          cp web/index.html android/app/src/main/assets/www/
-          python3 tools/cloud_voices.py android/app/src/main/assets/www/audio android/app/src/main/assets/www/episodes.json
+          W=android/app/src/main/assets/www
+          mkdir -p $W/audio
+          cp web/index.html $W/
+          ffmpeg -v error -y -i web/bunduq.png -vf "scale=1080:-2" -q:v 3 $W/bunduq.jpg
+          ffmpeg -v error -y -i web/nona.png -vf "scale=600:-2" -q:v 3 $W/nona.jpg
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do n=${d%%:*}; s=${d##*:}; mkdir -p android/app/src/main/res/mipmap-$n
+            ffmpeg -v error -y -i web/bunduq.png -vf "crop=iw:iw:0:ih*0.12,scale=$s:$s" android/app/src/main/res/mipmap-$n/ic_launcher.png; done
+          ffmpeg -v error -y -f lavfi -i "aevalsrc='0.35*sin(2*PI*(if(lt(mod(t,2.4),0.18),659,if(lt(mod(t,2.4),0.36),784,if(lt(mod(t,2.4),0.54),988,if(lt(mod(t,2.4),0.72),1319,if(lt(mod(t,2.4),0.9),988,if(lt(mod(t,2.4),1.08),1175,0)))))))*t)*exp(-6*mod(mod(t,2.4),0.18))*lt(mod(t,2.4),1.08)':s=44100:d=2.4" -b:a 96k $W/ring.mp3
+          PYTHONUNBUFFERED=1 python3 tools/cloud_voices.py $W/audio $W/episodes.js
+          ls $W/audio | wc -l
       - name: Build
         working-directory: android
         run: gradle assembleRelease --no-daemon

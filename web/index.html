@@ -5,231 +5,187 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>بندق</title>
 <style>
-  :root{--g1:#2b1a4a;--g2:#5b3a8c;--green:#2ecc71;--red:#ff4d5e}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#fff;background:#120a22}
-  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:7vh 6vw 6vh;
-    background:radial-gradient(120% 80% at 50% 20%,#7b54c4 0%,var(--g2) 35%,var(--g1) 75%,#120a22 100%)}
-  .screen.on{display:flex}
-  .top{text-align:center}
-  .name{font-size:9vw;font-weight:800;margin:3vh 0 1vh}
-  .sub{font-size:4.6vw;opacity:.8}
-  .avatarWrap{position:relative;width:62vw;height:62vw;max-width:340px;max-height:340px;display:grid;place-items:center}
-  .ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.35);animation:pulse 2s infinite ease-out}
-  .ring.r2{animation-delay:.7s}.ring.r3{animation-delay:1.4s}
-  @keyframes pulse{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.35);opacity:0}}
-  .avatar{width:100%;height:100%;border-radius:50%;background:#ffe9c9;box-shadow:0 10px 40px rgba(0,0,0,.4);overflow:hidden;position:relative;z-index:1}
-  .avatar svg{width:100%;height:100%}
-  .btns{display:flex;gap:18vw;align-items:center;justify-content:center;width:100%}
-  .btn{width:21vw;height:21vw;max-width:110px;max-height:110px;border-radius:50%;border:none;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-  .btn svg{width:48%;height:48%;fill:#fff}
-  .answer{background:var(--green);animation:wiggle 1.2s infinite}
-  .decline,.hang{background:var(--red)}
-  @keyframes wiggle{0%,100%{transform:rotate(0)}10%{transform:rotate(-14deg)}20%{transform:rotate(14deg)}30%{transform:rotate(-10deg)}40%{transform:rotate(0)}}
-  .lbl{text-align:center;font-size:4vw;margin-top:1.4vh;opacity:.85}
-  .timer{font-size:5.5vw;letter-spacing:1px;opacity:.9;margin-top:1vh;font-variant-numeric:tabular-nums}
-  .who{display:flex;gap:6vw;justify-content:center;margin-top:2vh}
-  .chip{display:flex;align-items:center;gap:2vw;padding:1.6vw 4vw;border-radius:99px;background:rgba(255,255,255,.12);font-size:4.2vw;transition:.2s}
-  .chip.talk{background:rgba(46,204,113,.9);transform:scale(1.12)}
-  .dot{width:2.6vw;height:2.6vw;border-radius:50%;background:#fff;opacity:.6}
-  .tools{display:flex;gap:10vw;justify-content:center;margin-bottom:3vh}
-  .tool{width:15vw;height:15vw;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center}
-  .tool svg{width:50%;height:50%;fill:#fff}
-  #mouth{transition:transform .08s}
-  .listen .avatar{box-shadow:0 0 0 6px rgba(46,204,113,.55),0 10px 40px rgba(0,0,0,.4)}
-  .nona-badge{position:absolute;bottom:2%;left:2%;width:30%;height:30%;border-radius:50%;background:#ffd7e4;border:4px solid #fff;z-index:2;overflow:hidden;transition:.2s}
-  .nona-badge.talk{transform:scale(1.25);box-shadow:0 0 0 5px rgba(46,204,113,.9)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+  .screen{position:fixed;inset:0;display:none}
+  .screen.on{display:block}
+
+  /* ---------- incoming call ---------- */
+  #incoming .bg{position:absolute;inset:-40px;background:url(bunduq.jpg) center/cover;filter:blur(28px) brightness(.55);transform:scale(1.1)}
+  #incoming .content{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9vh 6vw 9vh}
+  .caller{text-align:center}
+  .caller .small{font-size:4.4vw;opacity:.85;letter-spacing:.3px}
+  .caller .big{font-size:10vw;font-weight:800;margin-top:1.2vh;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+  .avatarWrap{position:relative;width:58vw;height:58vw;max-width:330px;max-height:330px}
+  .avatarWrap .ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.5);animation:pulse 2s infinite ease-out}
+  .avatarWrap .r2{animation-delay:.66s}.avatarWrap .r3{animation-delay:1.33s}
+  @keyframes pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.45);opacity:0}}
+  .avatarWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;border:5px solid #fff;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:bob 1.6s infinite ease-in-out}
+  @keyframes bob{50%{transform:translateY(-8px) rotate(-2deg)}}
+  .actions{display:flex;justify-content:space-around;width:100%;direction:ltr}
+  .act{display:flex;flex-direction:column;align-items:center;gap:1.6vh;font-size:4.4vw}
+  .round{width:22vw;height:22vw;max-width:120px;max-height:120px;border-radius:50%;border:none;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer}
+  .round svg{width:46%;height:46%;fill:#fff}
+  .green{background:#22c55e;animation:shake 1.4s infinite}
+  .red{background:#ef4444}
+  .red svg{transform:rotate(135deg)}
+  @keyframes shake{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(-15deg)}20%,40%{transform:rotate(15deg)}}
+
+  /* ---------- in call (video call look) ---------- */
+  #video{position:absolute;inset:0;background:url(bunduq.jpg) center/cover;transform-origin:50% 70%;transition:transform .25s}
+  #video.talk{animation:talk .42s infinite ease-in-out}
+  @keyframes talk{0%,100%{transform:scale(1.02) translateY(0)}50%{transform:scale(1.06) translateY(-1.2%)}}
+  .shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent 22%,transparent 70%,rgba(0,0,0,.6))}
+  .topbar{position:absolute;top:0;left:0;right:0;padding:4.5vh 5vw;text-align:center}
+  .topbar .big{font-size:7.4vw;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+  .topbar .timer{font-size:4.6vw;opacity:.9;margin-top:.6vh;font-variant-numeric:tabular-nums}
+  #pip{position:absolute;top:15vh;left:4vw;width:28vw;height:38vw;border-radius:18px;overflow:hidden;border:3px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(0,0,0,.5);background:url(nona.jpg) center/cover;transition:.25s}
+  #pip.talk{border-color:#22c55e;box-shadow:0 0 0 5px rgba(34,197,94,.6),0 8px 24px rgba(0,0,0,.5);transform:scale(1.08)}
+  #pip span{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:3.6vw;padding:.6vh 0;background:rgba(0,0,0,.45)}
+  #listen{position:absolute;bottom:26vh;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:2vw;background:rgba(0,0,0,.45);padding:1.4vh 5vw;border-radius:99px;font-size:4.6vw}
+  #listen.on{display:flex}
+  #listen i{width:3vw;height:3vw;border-radius:50%;background:#22c55e;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.2}}
+  .bottom{position:absolute;bottom:6vh;left:0;right:0;display:flex;justify-content:center}
+  #start{position:fixed;inset:0;display:none;place-items:center;background:#000a;font-size:7vw;z-index:9}
 </style>
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute">
-  <defs>
-    <symbol id="bunny" viewBox="0 0 200 200">
-      <rect width="200" height="200" fill="#ffe9c9"/>
-      <g id="earL"><ellipse cx="70" cy="42" rx="17" ry="44" fill="#b07a4f"/><ellipse cx="70" cy="46" rx="8" ry="32" fill="#f4a7b9"/></g>
-      <g id="earR"><ellipse cx="130" cy="42" rx="17" ry="44" fill="#b07a4f"/><ellipse cx="130" cy="46" rx="8" ry="32" fill="#f4a7b9"/></g>
-      <circle cx="100" cy="118" r="62" fill="#c48a5a"/>
-      <ellipse cx="100" cy="140" rx="36" ry="28" fill="#f3d6b5"/>
-      <g class="eyes"><circle cx="78" cy="108" r="9" fill="#2a1a10"/><circle cx="122" cy="108" r="9" fill="#2a1a10"/>
-      <circle cx="81" cy="105" r="3" fill="#fff"/><circle cx="125" cy="105" r="3" fill="#fff"/></g>
-      <circle cx="64" cy="132" r="9" fill="#f7a1b3" opacity=".7"/><circle cx="136" cy="132" r="9" fill="#f7a1b3" opacity=".7"/>
-      <ellipse cx="100" cy="128" rx="8" ry="6" fill="#5a3320"/>
-    </symbol>
-    <symbol id="nona" viewBox="0 0 100 100">
-      <rect width="100" height="100" fill="#ffd7e4"/>
-      <path d="M18 60 Q15 18 50 16 Q85 18 82 60 Q80 40 50 36 Q22 38 18 60Z" fill="#3b2316"/>
-      <circle cx="50" cy="58" r="26" fill="#f6cfa8"/>
-      <path d="M24 52 Q30 30 50 32 Q70 30 76 52 Q66 40 50 42 Q34 40 24 52Z" fill="#3b2316"/>
-      <circle cx="41" cy="58" r="3.4" fill="#2a1a10"/><circle cx="59" cy="58" r="3.4" fill="#2a1a10"/>
-      <path d="M42 69 Q50 75 58 69" stroke="#b9476a" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <circle cx="35" cy="66" r="4" fill="#f59ab0" opacity=".6"/><circle cx="65" cy="66" r="4" fill="#f59ab0" opacity=".6"/>
-      <circle cx="74" cy="34" r="6" fill="#ff6fa0"/>
-    </symbol>
-  </defs>
-</svg>
-
-<!-- Incoming call -->
 <section id="incoming" class="screen on">
-  <div class="top">
-    <div class="sub">مكالمة فيديو واردة…</div>
-    <div class="name">بندق ونونا</div>
-    <div class="sub">📱 موبايل</div>
-  </div>
-  <div class="avatarWrap">
-    <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
-    <div class="avatar"><svg><use href="#bunny"/></svg>
-      <div class="nona-badge"><svg viewBox="0 0 100 100"><use href="#nona"/></svg></div></div>
-  </div>
-  <div>
-    <div class="btns">
-      <div><button class="btn decline" id="decline"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1 0-1.36C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.72c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button><div class="lbl">رفض</div></div>
-      <div><button class="btn answer" id="answer"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></button><div class="lbl">رد</div></div>
+  <div class="bg"></div>
+  <div class="content">
+    <div class="caller"><div class="small">مكالمة فيديو واردة…</div><div class="big">بندق ونونا</div></div>
+    <div class="avatarWrap"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><img src="bunduq.jpg" alt=""></div>
+    <div class="actions">
+      <div class="act"><button class="round red" id="decline"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button><span>رفض</span></div>
+      <div class="act"><button class="round green" id="answer"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button><span>رد</span></div>
     </div>
   </div>
 </section>
 
-<!-- In call -->
 <section id="incall" class="screen">
-  <div class="top">
-    <div class="name">بندق ونونا</div>
-    <div class="timer" id="timer">00:00</div>
-    <div class="who"><div class="chip" id="chipB"><span class="dot"></span>بندق</div><div class="chip" id="chipN"><span class="dot"></span>نونا</div></div>
-  </div>
-  <div class="avatarWrap" id="callAvatar">
-    <div class="avatar"><svg viewBox="0 0 200 200"><use href="#bunny"/>
-      <ellipse id="mouth" cx="100" cy="150" rx="11" ry="7" fill="#7a2b2b" style="transform-origin:100px 146px"/></svg>
-      <div class="nona-badge" id="nonaBadge"><svg viewBox="0 0 100 100"><use href="#nona"/></svg></div></div>
-  </div>
-  <div style="width:100%">
-    <div class="tools">
-      <div class="tool"><svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg></div>
-      <div class="tool"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></div>
-      <div class="tool"><svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg></div>
-    </div>
-    <div class="btns"><button class="btn hang" id="hang"><svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1 0-1.36C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.72c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button></div>
-  </div>
+  <div id="video"></div>
+  <div class="shade"></div>
+  <div class="topbar"><div class="big">بندق ونونا</div><div class="timer" id="timer">00:00</div></div>
+  <div id="pip"><span>نونا</span></div>
+  <div id="listen"><i></i>بندق مستني ليلى ترد…</div>
+  <div class="bottom"><button class="round red" id="hang"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button></div>
 </section>
 
+<audio id="ring" src="ring.mp3" loop preload="auto"></audio>
+<audio id="voice" preload="auto"></audio>
+
+<script src="episodes.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-let ctx, ringTimer=null, inCall=false, callStart=0, timerInt=null, playToken=0;
-let micStream=null, analyser=null, micBuf=null;
-let EPISODES=[], order=[], epPtr=0;
+const $ = id => document.getElementById(id);
+const ring = $('ring'), voice = $('voice');
+const EPS = window.EPISODES || [];
+let token = 0, callStart = 0, timerInt = null, inCall = false;
+let order = [], ptr = 0;
+let analyser = null, buf = null;
 
-function ac(){ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); return ctx; }
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
-/* ---------- ringtone (synthesized, original) ---------- */
-function ringOnce(){
-  const c=ac(), t=c.currentTime, g=c.createGain(); g.connect(c.destination); g.gain.value=0;
-  const notes=[[659,0],[784,.18],[988,.36],[784,.54],[659,.9],[784,1.08],[988,1.26],[1175,1.44]];
-  notes.forEach(([f,o])=>{const osc=c.createOscillator(); const og=c.createGain(); osc.type='triangle'; osc.frequency.value=f;
-    og.gain.setValueAtTime(0,t+o); og.gain.linearRampToValueAtTime(.32,t+o+.02); og.gain.exponentialRampToValueAtTime(.001,t+o+.17);
-    osc.connect(og); og.connect(c.destination); osc.start(t+o); osc.stop(t+o+.2);});
-}
+/* ring */
 function startRinging(){
-  showScreen('incoming'); stopRinging();
-  if(navigator.vibrate) navigator.vibrate([400,300,400,1200]);
-  const go=()=>{ try{ringOnce()}catch(e){} };
-  go(); ringTimer=setInterval(()=>{go(); if(navigator.vibrate) navigator.vibrate([400,300,400]);},2600);
+  inCall = false; show('incoming');
+  ring.currentTime = 0; ring.volume = 1; ring.play().catch(()=>{});
+  if (navigator.vibrate) navigator.vibrate([500,400,500,400,500,400,500,400,500,400,500]);
 }
-function stopRinging(){ if(ringTimer){clearInterval(ringTimer); ringTimer=null;} if(navigator.vibrate) navigator.vibrate(0); }
-function beep(f=880,d=.12){const c=ac(),o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d);}
+function stopRinging(){ ring.pause(); if (navigator.vibrate) navigator.vibrate(0); }
 
-function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
-
-/* ---------- mic: wait for Laila to answer ---------- */
+/* mic: wait until Laila answers (falls back to a short pause) */
 async function initMic(){
-  if(micStream) return;
-  try{ micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
-    const src=ac().createMediaStreamSource(micStream); analyser=ac().createAnalyser(); analyser.fftSize=1024; src.connect(analyser); micBuf=new Float32Array(analyser.fftSize);
-  }catch(e){ micStream=null; }
+  if (analyser) return;
+  try{
+    const s = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    await ctx.resume();
+    analyser = ctx.createAnalyser(); analyser.fftSize = 1024; buf = new Float32Array(1024);
+    ctx.createMediaStreamSource(s).connect(analyser);
+  }catch(e){ analyser = null; }
 }
-function micLevel(){ if(!analyser) return 0; analyser.getFloatTimeDomainData(micBuf); let s=0; for(const v of micBuf) s+=v*v; return Math.sqrt(s/micBuf.length); }
-function waitForLaila(token){
-  // listens: waits until she talks and then goes quiet; gives up after a while
-  return new Promise(res=>{
-    $('incall').classList.add('listen');
-    const t0=performance.now(); let noise=0.01, spoke=false, lastLoud=0, n=0;
-    const tick=()=>{
-      if(token!==playToken) return res();
-      const now=performance.now(), lv=micLevel(); n++;
-      if(n<8) noise=Math.max(noise,lv*1.4);
-      const loud = analyser && lv>Math.max(0.025,noise*2.2);
-      if(loud){spoke=true; lastLoud=now;}
-      const el=now-t0;
-      const done = !analyser ? el>4200
-        : spoke ? (now-lastLoud>1100 || el>12000)
-        : el>6500;
-      if(done){$('incall').classList.remove('listen'); return res();}
-      requestAnimationFrame(tick);
-    }; tick();
+function level(){ analyser.getFloatTimeDomainData(buf); let s=0; for(const v of buf) s+=v*v; return Math.sqrt(s/buf.length); }
+function waitForLaila(t){
+  $('listen').classList.add('on');
+  return new Promise(res => {
+    const t0 = Date.now(); let spoke = false, last = 0, base = 0.008, n = 0;
+    const iv = setInterval(() => {
+      const now = Date.now(), el = now - t0;
+      let done;
+      if (!analyser) done = el > 4500;
+      else {
+        const lv = level(); if (n++ < 6) base = Math.max(base, lv * 1.5);
+        if (lv > Math.max(0.03, base * 2.5)) { spoke = true; last = now; }
+        done = spoke ? (now - last > 1200 || el > 12000) : el > 7000;
+      }
+      if (done || t !== token){ clearInterval(iv); $('listen').classList.remove('on'); res(); }
+    }, 80);
   });
 }
 
-/* ---------- playback ---------- */
-const audioEl=new Audio(); audioEl.preload='auto';
-let mouthRAF=null, elSrc=null, elAnalyser=null, elBuf=null;
-function hookMouth(){
-  if(elSrc) return;
-  try{ elSrc=ac().createMediaElementSource(audioEl); elAnalyser=ac().createAnalyser(); elAnalyser.fftSize=512; elBuf=new Float32Array(512);
-    elSrc.connect(elAnalyser); elAnalyser.connect(ac().destination);}catch(e){}
+/* speaking */
+function setTalker(sp){
+  $('video').classList.toggle('talk', sp === 'B');
+  $('pip').classList.toggle('talk', sp === 'N');
 }
-function animateMouth(){
-  cancelAnimationFrame(mouthRAF);
-  const f=()=>{ let lv=0; if(elAnalyser){elAnalyser.getFloatTimeDomainData(elBuf); let s=0; for(const v of elBuf) s+=v*v; lv=Math.sqrt(s/elBuf.length);}
-    $('mouth').style.transform=`scaleY(${0.4+Math.min(2.2,lv*14)})`; mouthRAF=requestAnimationFrame(f); }; f();
-}
-function setSpeaker(sp){ $('chipB').classList.toggle('talk',sp==='B'); $('chipN').classList.toggle('talk',sp==='N'); $('nonaBadge').classList.toggle('talk',sp==='N'); }
-function playClip(file,token){
-  return new Promise(res=>{
-    if(token!==playToken) return res();
-    audioEl.onended=()=>res(); audioEl.onerror=()=>res();
-    audioEl.src='audio/'+file; audioEl.play().catch(()=>res());
+function play(file, t){
+  return new Promise(res => {
+    if (t !== token) return res();
+    const end = () => { voice.onended = voice.onerror = null; res(); };
+    voice.onended = end; voice.onerror = end;
+    voice.src = 'audio/' + file;
+    voice.play().catch(end);
   });
 }
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function nextEpisode(){
-  if(epPtr>=order.length){ const last=order[order.length-1]; order=shuffle([...EPISODES.keys()]); if(order[0]===last&&order.length>1) order.push(order.shift()); epPtr=0; }
-  return EPISODES[order[epPtr++]];
+  if (ptr >= order.length){ order = shuffle([...EPS.keys()]); ptr = 0; }
+  return EPS[order[ptr++]];
 }
-async function talkLoop(token){
-  while(token===playToken){
-    const ep=nextEpisode();
-    for(const turn of ep.turns){
-      if(token!==playToken) return;
-      setSpeaker(turn.sp);
-      await playClip(turn.file,token);
-      setSpeaker(null);
-      if(token!==playToken) return;
-      if(turn.wait) await waitForLaila(token); else await sleep(350);
+async function talk(t){
+  while (t === token && EPS.length){
+    const ep = nextEpisode();
+    for (const turn of ep.turns){
+      if (t !== token) return;
+      setTalker(turn.sp);
+      await play(turn.file, t);
+      setTalker(null);
+      if (t !== token) return;
+      if (turn.wait) await waitForLaila(t); else await sleep(300);
     }
-    await sleep(1600);   // tiny breath between topics, call keeps going forever
+    await sleep(1200);
   }
 }
 
-/* ---------- call flow ---------- */
+/* call flow */
 async function answer(){
-  stopRinging(); ac(); hookMouth(); animateMouth();
-  showScreen('incall'); inCall=true; callStart=Date.now();
-  clearInterval(timerInt); timerInt=setInterval(()=>{const s=Math.floor((Date.now()-callStart)/1000); $('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');},500);
-  try{ if('wakeLock' in navigator) navigator.wakeLock.request('screen'); }catch(e){}
+  stopRinging(); show('incall'); inCall = true; callStart = Date.now();
+  clearInterval(timerInt);
+  timerInt = setInterval(() => { const s = Math.floor((Date.now()-callStart)/1000);
+    $('timer').textContent = String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }, 500);
+  const t = ++token;
   await initMic();
-  const token=++playToken; await sleep(500); talkLoop(token);
+  await sleep(400);
+  talk(t);
 }
 function hangUp(){
-  playToken++; audioEl.pause(); inCall=false; clearInterval(timerInt); setSpeaker(null);
-  beep(480,.18); setTimeout(()=>beep(480,.18),260);
-  setTimeout(startRinging,4000);          // Bunduq calls back!
+  token++; voice.pause(); setTalker(null); clearInterval(timerInt); inCall = false;
+  $('listen').classList.remove('on');
+  show('incoming'); stopRinging();
+  setTimeout(() => { if (!inCall) startRinging(); }, 3500);   // Bunduq calls back
 }
-$('answer').onclick=answer;
-$('decline').onclick=()=>{stopRinging(); setTimeout(startRinging,3000);};
-$('hang').onclick=hangUp;
+$('answer').addEventListener('click', answer);
+$('decline').addEventListener('click', () => { stopRinging(); setTimeout(() => { if (!inCall) startRinging(); }, 3000); });
+$('hang').addEventListener('click', hangUp);
 
-fetch('episodes.json').then(r=>r.json()).then(d=>{EPISODES=d; order=shuffle([...EPISODES.keys()]);});
-// first ring needs a tap on some browsers; Android app allows autoplay
-document.addEventListener('click',()=>ac(),{once:true});
+/* called from Android when the app goes to background / comes back */
+window.appPause = () => { token++; voice.pause(); stopRinging(); };
+window.appResume = () => { if (!inCall) startRinging(); else { const t = ++token; talk(t); } };
+
+order = shuffle([...EPS.keys()]);
 startRinging();
 </script>
 </body>

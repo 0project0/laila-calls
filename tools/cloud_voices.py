@@ -32,5 +32,5 @@ async def main():
             T.append({'sp': t['sp'], 'file': name, 'wait': t['lines'][-1]['wait']})
         eps.append({'title': e['title'], 'turns': T})
         print('episode', ei + 1, 'done')
-    json.dump(eps, open(sys.argv[2], 'w', encoding='utf8'), ensure_ascii=False)
+    open(sys.argv[2], 'w', encoding='utf8').write('window.EPISODES = ' + json.dumps(eps, ensure_ascii=False) + ';')
 asyncio.run(main())

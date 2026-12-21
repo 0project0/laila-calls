@@ -1,0 +1,35 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Make voices on the cloud (free Egyptian voices)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q edge-tts
+          mkdir -p android/app/src/main/assets/www/audio
+          cp web/index.html android/app/src/main/assets/www/
+          python3 tools/cloud_voices.py android/app/src/main/assets/www/audio android/app/src/main/assets/www/episodes.json
+      - name: Build
+        working-directory: android
+        run: gradle assembleRelease --no-daemon
+      - name: Publish APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Bunduq.apk
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest Bunduq.apk --title "بندق - آخر نسخة" --notes "نزّلي Bunduq.apk وافتحيه على الموبايل"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with: { name: Bunduq-apk, path: Bunduq.apk }
